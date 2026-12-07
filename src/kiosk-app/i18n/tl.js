@@ -331,6 +331,9 @@ const tl = {
   "This account can’t check in right now. Please ask the clinic staff for help.": "Hindi pa maka-check in ang account na ito. Humingi ng tulong sa clinic staff.",
   "The kiosk isn’t ready to sign you in yet. Please ask the clinic staff, or continue as a guest.": "Hindi pa handa ang kiosk na i-sign in ka. Pakitanong sa clinic staff, o magpatuloy bilang guest.",
   "The kiosk couldn’t check your code. Please try again, or ask the clinic staff.": "Hindi ma-check ng kiosk ang code mo. Subukan ulit, o pakitanong sa clinic staff.",
+  "Still checking with the clinic server…": "Sinusuri pa sa server ng clinic…",
+  "Too many tries at this kiosk. Please wait a few minutes, or ask the clinic staff.": "Masyadong maraming subok sa kiosk na ito. Maghintay ng ilang minuto, o magtanong sa clinic staff.",
+  "Can’t reach the clinic server, and this kiosk doesn’t know your code yet. Please continue as a guest, or ask the clinic staff.": "Hindi maabot ang server ng clinic, at hindi pa kilala ng kiosk na ito ang iyong code. Magpatuloy bilang guest, o magtanong sa clinic staff.",
 };
 
 export default tl;

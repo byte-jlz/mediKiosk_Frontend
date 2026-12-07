@@ -19,6 +19,8 @@
 //   medikiosk/<KIOSK_ID>/live/temp <- live temperature (raw_c = before the offset, for calibrating)
 //   medikiosk/<KIOSK_ID>/auth/req -> QR login: "who is this code?" (answered by the edge service on
 //   medikiosk/<KIOSK_ID>/auth/res <-   the Pi, from its own patient list - works without internet)
+//   medikiosk/<KIOSK_ID>/auth/remember -> what the CLOUD answered to an online QR login, so the Pi
+//                                         keeps that patient for offline login (or turns a refused code off)
 //
 // The QR cam is opened by the AGENT (by its USB port), not by the browser:
 // the BP cam is the same webcam model, so the browser can't tell them apart.
@@ -215,6 +217,16 @@ class KioskAgentConnection {
       // ts: the Pi ignores a request older than 15 s (this screen gave up on it long before)
       this.client.publish(`${BASE}/auth/req`, JSON.stringify({ reqId, qrToken, ts: Date.now() }), { qos: 0 });
     });
+  }
+
+  /**
+   * Tell the Pi what the CLOUD answered to an online QR login (fire and forget):
+   *   { ok: true, qrToken, patient: { id, name } } -> the Pi keeps this patient for offline login
+   *   { ok: false, qrToken }                       -> the cloud refused the code: it stops working offline too
+   * The Pi stores only the id, the first name and a hash of the code.
+   */
+  rememberCloudLogin(answer) {
+    this.client.publish(`${BASE}/auth/remember`, JSON.stringify({ ...answer, ts: Date.now() }), { qos: 1 });
   }
 
   /**

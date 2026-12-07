@@ -331,6 +331,9 @@ const ceb = {
   "This account can’t check in right now. Please ask the clinic staff for help.": "Dili pa maka-check in kining account karon. Pangayo og tabang sa clinic staff.",
   "The kiosk isn’t ready to sign you in yet. Please ask the clinic staff, or continue as a guest.": "Dili pa andam ang kiosk sa pag-sign in nimo. Pangutana sa clinic staff, o padayon isip guest.",
   "The kiosk couldn’t check your code. Please try again, or ask the clinic staff.": "Wala ma-check sa kiosk ang imong code. Sulayi usab, o pangutana sa clinic staff.",
+  "Still checking with the clinic server…": "Gisusi pa sa server sa clinic…",
+  "Too many tries at this kiosk. Please wait a few minutes, or ask the clinic staff.": "Daghan na kaayo ang pagsulay niining kiosk. Paghulat og pipila ka minuto, o pangutana sa clinic staff.",
+  "Can’t reach the clinic server, and this kiosk doesn’t know your code yet. Please continue as a guest, or ask the clinic staff.": "Dili maabot ang server sa clinic, ug wala pa mailhi niining kiosk ang imong code. Padayon isip guest, o pangutana sa clinic staff.",
 };
 
 export default ceb;

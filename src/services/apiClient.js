@@ -28,21 +28,34 @@ console.info(
 
 /**
  * request('POST', '/patient/login-qr', { qrToken })  -> parsed JSON
- * Throws an Error with `.status` set when the server answers with an error.
+ * Throws an Error with `.status` set when the server answers with an error
+ * (`.status` 0 = no answer at all: no internet, server down, or the time limit passed).
+ * options.timeoutMs: give up after this long (default: no limit).
  */
-export async function request(method, path, body) {
+export async function request(method, path, body, { timeoutMs } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   const url = `${REQUEST_BASE}/api${path}`;
+  const abort = timeoutMs ? new AbortController() : null;
+  const timer = abort ? setTimeout(() => abort.abort(), timeoutMs) : null;
   let res;
   try {
     res = await fetch(url, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: abort?.signal,
     });
   } catch (e) {
+    clearTimeout(timer);
+    if (abort?.signal.aborted) {
+      console.warn(`[api] ${method} ${url}: no answer within ${timeoutMs / 1000} s`);
+      const err = new Error("Can't reach the clinic server. Please ask the clinic staff for help.");
+      err.status = 0;
+      err.timeout = true;
+      throw err;
+    }
     // The browser could not even get an answer: wrong address in .env, the backend
     // not allowing this page (CORS_ORIGINS on the backend), or the server is down/asleep.
     // The exact reason is the red CORS / network line just above this one in the console.
@@ -55,6 +68,7 @@ export async function request(method, path, body) {
     throw err;
   }
 
+  clearTimeout(timer);
   const type = res.headers.get('content-type') || '';
   const isJson = type.includes('application/json');
   if (type.includes('text/html')) {
