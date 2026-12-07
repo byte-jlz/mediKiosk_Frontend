@@ -325,6 +325,12 @@ const ceb = {
   "STARTING": "NAGSUGOD",
   "Returning to the start screen in {n} seconds": "Mobalik sa start screen sulod sa {n} seconds",
   "Returning to the start screen in {n} second": "Mobalik sa start screen sulod sa {n} second",
+  // QR sign-in answers from the Pi (offline login)
+  "This QR code isn’t a MediKiosk code. Open the MediKiosk app and show your QR code.": "Dili MediKiosk code kining QR code. Ablihi ang MediKiosk app ug ipakita ang imong QR code.",
+  "QR code not recognized. Please ask the clinic staff for a new code.": "Wala ma-recognize ang QR code. Pangayo og bag-ong code sa clinic staff.",
+  "This account can’t check in right now. Please ask the clinic staff for help.": "Dili pa maka-check in kining account karon. Pangayo og tabang sa clinic staff.",
+  "The kiosk isn’t ready to sign you in yet. Please ask the clinic staff, or continue as a guest.": "Dili pa andam ang kiosk sa pag-sign in nimo. Pangutana sa clinic staff, o padayon isip guest.",
+  "The kiosk couldn’t check your code. Please try again, or ask the clinic staff.": "Wala ma-check sa kiosk ang imong code. Sulayi usab, o pangutana sa clinic staff.",
 };
 
 export default ceb;

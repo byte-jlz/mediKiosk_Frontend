@@ -17,6 +17,8 @@
 //   medikiosk/<KIOSK_ID>/dev     <- Developer options live data (weight while calibrating, BP camera readings)
 //   medikiosk/<KIOSK_ID>/dev/bpcam/preview <- JPEG of the BP camera while its calibration screen is open
 //   medikiosk/<KIOSK_ID>/live/temp <- live temperature (raw_c = before the offset, for calibrating)
+//   medikiosk/<KIOSK_ID>/auth/req -> QR login: "who is this code?" (answered by the edge service on
+//   medikiosk/<KIOSK_ID>/auth/res <-   the Pi, from its own patient list - works without internet)
 //
 // The QR cam is opened by the AGENT (by its USB port), not by the browser:
 // the BP cam is the same webcam model, so the browser can't tell them apart.
@@ -57,6 +59,7 @@ class KioskAgentConnection {
     this.devListeners = new Set(); // Developer options live data
     this.devPreviewListeners = new Set(); // BP camera JPEG (calibration screen)
     this.liveTempListeners = new Set();
+    this.authListeners = new Map(); // login request id -> (msg) => void
     this.status = null; // last agent status message
     this.connected = false;
   }
@@ -84,6 +87,10 @@ class KioskAgentConnection {
     }
     if (kind === 'qr') {
       this.qrListeners.get(msg.id)?.(msg);
+      return;
+    }
+    if (kind === 'auth/res') {
+      this.authListeners.get(msg.reqId)?.(msg);
       return;
     }
     if (kind === 'system') {
@@ -186,6 +193,31 @@ class KioskAgentConnection {
   }
 
   /**
+   * QR login, decided by the edge service on the Pi from its own patient list
+   * (MediKiosk_hardware/edge/patient_auth.py) - so it works without internet.
+   * Resolves with the Pi's answer:
+   *   { ok: true, patient: { id, name } }
+   *   { ok: false, reason: 'unknown_code' | 'inactive' | 'not_ready' | 'bad_request' }
+   * or { ok: false, reason: 'no_answer' } if the Pi doesn't answer in time.
+   */
+  patientLogin(qrToken, timeoutMs = 6000) {
+    const reqId = newId();
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.authListeners.delete(reqId);
+        resolve({ ok: false, reason: 'no_answer' });
+      }, timeoutMs);
+      this.authListeners.set(reqId, (msg) => {
+        clearTimeout(timer);
+        this.authListeners.delete(reqId);
+        resolve(msg);
+      });
+      // ts: the Pi ignores a request older than 15 s (this screen gave up on it long before)
+      this.client.publish(`${BASE}/auth/req`, JSON.stringify({ reqId, qrToken, ts: Date.now() }), { qos: 0 });
+    });
+  }
+
+  /**
    * Staff only: ask the agent to turn the Pi off. The AGENT checks the PIN
    * (the page never knows it) and refuses while a scan is running.
    *   onReply  called with every `system` answer for this request:
@@ -266,6 +298,7 @@ class KioskAgentConnection {
     this.devListeners.clear();
     this.devPreviewListeners.clear();
     this.liveTempListeners.clear();
+    this.authListeners.clear();
     this.qrListeners.clear();
     this.previewListeners.clear();
     this.statusListeners.clear();
@@ -288,7 +321,10 @@ export async function connectKioskAgent({ onConnectionChange } = {}) {
     client.subscribe([`${BASE}/state`, `${BASE}/result`, `${BASE}/status`, `${BASE}/qr`, `${BASE}/edge/assessment`, `${BASE}/system`], {
       qos: 1,
     });
-    client.subscribe([`${BASE}/qr/preview`, `${BASE}/dev`, `${BASE}/dev/bpcam/preview`, `${BASE}/live/temp`], { qos: 0 });
+    client.subscribe(
+      [`${BASE}/qr/preview`, `${BASE}/dev`, `${BASE}/dev/bpcam/preview`, `${BASE}/live/temp`, `${BASE}/auth/res`],
+      { qos: 0 }
+    );
     onConnectionChange?.('connected');
   });
   client.on('reconnect', () => onConnectionChange?.('reconnecting'));
@@ -326,7 +362,8 @@ function clearSlate() {
   sharedConn._send({ action: 'qr_stop' });
 }
 
-function getSharedAgent() {
+/** The kiosk's shared agent connection, for code outside React (e.g. authService.js). */
+export function getSharedAgent() {
   if (!sharedPromise) {
     sharedPromise = connectKioskAgent({
       onConnectionChange: (c) => {

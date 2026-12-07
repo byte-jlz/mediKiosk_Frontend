@@ -8,9 +8,12 @@
 //
 // The patient is kept in sessionStorage (not localStorage) so a kiosk
 // reboot or browser restart always starts signed out.
+//
+// The QR code is checked by the Pi (edge service), from the kiosk's own
+// patient list - not by the cloud - so signing in works without internet.
 // ============================================================
 
-import { request } from './apiClient';
+import { getSharedAgent } from './kioskAgentService';
 import { parseQrPayload } from './patientQr';
 
 const PATIENT_KEY = 'mkKioskPatient';
@@ -61,25 +64,29 @@ export function clearPatientSession() {
   }
 }
 
+// What the patient is told for each "no" from the Pi (English; the screen translates it with t()).
+export const LOGIN_MESSAGES = {
+  not_medikiosk: 'This QR code isn’t a MediKiosk code. Open the MediKiosk app and show your QR code.',
+  unknown_code: 'QR code not recognized. Please ask the clinic staff for a new code.',
+  inactive: 'This account can’t check in right now. Please ask the clinic staff for help.',
+  not_ready: 'The kiosk isn’t ready to sign you in yet. Please ask the clinic staff, or continue as a guest.',
+  no_answer: 'The kiosk couldn’t check your code. Please try again, or ask the clinic staff.',
+};
+
 /**
- * REAL BACKEND: POST /api/patient/login-qr { qrToken } -> { token, patient }
+ * QR sign-in, checked by the Pi (MQTT medikiosk/<kiosk>/auth/req -> auth/res).
  * The scanned value is `MEDIKIOSK:<token>` (see patientQr.js).
+ * Resolves with the patient; throws an Error with `.reason` and a patient-friendly message.
  */
 export async function patientLoginWithQr(scannedValue) {
+  const fail = (reason) => Object.assign(new Error(LOGIN_MESSAGES[reason] || LOGIN_MESSAGES.no_answer), { reason });
   const token = parseQrPayload(scannedValue);
-  if (!token) {
-    throw new Error('This QR code isn’t a MediKiosk code. Open the MediKiosk app and show your QR code.');
-  }
-  try {
-    const res = await request('POST', '/patient/login-qr', { qrToken: token });
-    savePatientSession(res.patient, res.token);
-    return res;
-  } catch (err) {
-    if (err.status === 401 || err.status === 404) {
-      err.message = 'QR code not recognized. Please ask the clinic staff for a new code.';
-    } else if (err.status === 403) {
-      err.message = 'This account can’t check in right now. Please ask the clinic staff for help.';
-    }
-    throw err;
-  }
+  if (!token) throw fail('not_medikiosk');
+  const agent = await getSharedAgent();
+  const res = await agent.patientLogin(token);
+  if (!res?.ok || !res.patient?.id) throw fail(res?.reason === 'bad_request' ? 'unknown_code' : res?.reason);
+  // The Pi keeps only the first name (privacy); the screens need nothing more.
+  const patient = { id: res.patient.id, firstName: res.patient.name || '', lastName: '' };
+  savePatientSession(patient);
+  return { patient };
 }

@@ -49,7 +49,8 @@ export default function KioskQrScanScreen() {
         await patientLoginWithQr(value);
         navigate('/kiosk/signed-in');
       } catch (err) {
-        setError(err.message || t('QR code not recognized.'));
+        // the Pi's answer (unknown code / account inactive / kiosk not ready / no answer), translated
+        setError(err.message ? t(err.message) : t('QR code not recognized.'));
         setStatus('idle');
         // Short pause so the same invalid code isn't re-submitted straight away,
         // then look for a code again.

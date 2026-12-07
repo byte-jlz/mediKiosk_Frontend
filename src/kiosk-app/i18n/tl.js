@@ -325,6 +325,12 @@ const tl = {
   "STARTING": "NAGSISIMULA",
   "Returning to the start screen in {n} seconds": "Babalik sa start screen sa loob ng {n} segundo",
   "Returning to the start screen in {n} second": "Babalik sa start screen sa loob ng {n} segundo",
+  // QR sign-in answers from the Pi (offline login)
+  "This QR code isn’t a MediKiosk code. Open the MediKiosk app and show your QR code.": "Hindi MediKiosk code ang QR code na ito. Buksan ang MediKiosk app at ipakita ang QR code mo.",
+  "QR code not recognized. Please ask the clinic staff for a new code.": "Hindi nakilala ang QR code. Humingi ng bagong code sa clinic staff.",
+  "This account can’t check in right now. Please ask the clinic staff for help.": "Hindi pa maka-check in ang account na ito. Humingi ng tulong sa clinic staff.",
+  "The kiosk isn’t ready to sign you in yet. Please ask the clinic staff, or continue as a guest.": "Hindi pa handa ang kiosk na i-sign in ka. Pakitanong sa clinic staff, o magpatuloy bilang guest.",
+  "The kiosk couldn’t check your code. Please try again, or ask the clinic staff.": "Hindi ma-check ng kiosk ang code mo. Subukan ulit, o pakitanong sa clinic staff.",
 };
 
 export default tl;
