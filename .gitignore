@@ -23,7 +23,7 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Python (backend/)
+# Python (tools/)
 __pycache__/
 *.py[cod]
 .venv/

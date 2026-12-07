@@ -20,8 +20,10 @@ npm run build     # production build in dist/
 npm run lint
 ```
 
-The kiosk needs the FastAPI backend (`backend/`) and the kiosk agent on the Pi
-(MQTT) to take real readings. See `backend/README.md`.
+The kiosk needs the FastAPI backend (the `joana-bp/medikiosk-backend` repo,
+deployed on Render; its address is `VITE_API_BASE_URL` in `.env`) and the kiosk
+agent on the Pi (MQTT, in the `MediKiosk_hardware` repo) to take real readings.
+The Mosquitto broker config is in `mosquitto/medikiosk.conf`.
 
 ## The screens
 
@@ -45,13 +47,14 @@ Start ─► Welcome ─┬─► Login with QR ─► Signed in ─┐
 ## How a check-in works
 
 **Registered patient (Login with QR)**
-- A backend session is started; the kiosk agent files every reading under it.
+- The kiosk makes a check-in id; the kiosk agent files every reading under it.
+  The edge service on the Pi saves the visit and queues it for the backend.
 - All four readings are required, in order. There is no Skip.
 - When the results screen opens, the check-in is saved to the patient's record
   and sent to the clinic staff queue.
 
 **Guest**
-- No backend session: scans are sent with `session: null`, so guest readings are
+- No check-in id: scans are sent with `session: null`, so guest readings are
   shown on screen only and never reach the staff or any record.
 - Every reading can be skipped.
 
@@ -81,5 +84,5 @@ Start ─► Welcome ─┬─► Login with QR ─► Signed in ─┐
 - The Inter font is bundled (`@fontsource/inter`), so the kiosk works offline.
 - The logo in `src/assets/` was cut from a screenshot. Swap in the original
   logo file for the sharpest result.
-- The backend in `backend/` still includes the admin console's endpoints. Only
-  the front-end apps were removed.
+- The old in-memory backend that used to be in `backend/` was removed. The
+  real backend is the `joana-bp/medikiosk-backend` repo (MongoDB).

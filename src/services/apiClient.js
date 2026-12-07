@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // One small fetch wrapper for every backend call the kiosk makes.
 // The kiosk never sends a staff token - the kiosk endpoints are open
-// to the kiosk tablet (see backend/app/security.py).
+// to the kiosk tablet (the backend is the joana-bp/medikiosk-backend repo).
 // ============================================================
 
 // The backend's address WITHOUT "/api" and without a slash at the end - but

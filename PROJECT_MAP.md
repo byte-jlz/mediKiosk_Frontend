@@ -30,11 +30,12 @@ src/
 │
 └── services/                  Talking to the outside world
     ├── apiClient.js           fetch wrapper for the FastAPI backend
+    │                             (joana-bp/medikiosk-backend, on Render)
     ├── authService.js         QR sign-in, who's signed in, sign out
-    ├── kioskSessionService.js Start / complete a registered patient's check-in
     ├── kioskAgentService.js   MQTT to the kiosk agent (scan / confirm / cancel)
-    ├── patientQr.js           Reads MEDIKIOSK:<token> codes
-    └── devAuth.js             DEV-only "Skip login as test patient"
+    └── patientQr.js           Reads MEDIKIOSK:<token> codes
+
+mosquitto/medikiosk.conf       Mosquitto broker config (1883 Python, 9001 browser)
 ```
 
 See `README.md` for how to run it and how a check-in works.
