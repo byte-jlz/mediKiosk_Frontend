@@ -35,6 +35,7 @@ export default function KioskQrScanScreen() {
   const [cameraState, setCameraState] = useState('starting'); // starting | live | unavailable
   const [cameraError, setCameraError] = useState('');
   const [status, setStatus] = useState('idle'); // idle | verifying
+  const [slowCloud, setSlowCloud] = useState(false); // the clinic server is slow to answer (waking up)
   const [error, setError] = useState('');
   const [manualCode, setManualCode] = useState('');
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -44,13 +45,16 @@ export default function KioskQrScanScreen() {
       if (busyRef.current) return;
       busyRef.current = true;
       setStatus('verifying');
+      setSlowCloud(false);
       setError('');
       try {
-        await patientLoginWithQr(value);
+        await patientLoginWithQr(value, { onSlowCloud: () => setSlowCloud(true) });
         navigate('/kiosk/signed-in');
       } catch (err) {
-        setError(err.message || t('QR code not recognized.'));
+        // the cloud's or the Pi's answer (unknown code / account inactive / offline and unknown...), translated
+        setError(err.message ? t(err.message) : t('QR code not recognized.'));
         setStatus('idle');
+        setSlowCloud(false);
         // Short pause so the same invalid code isn't re-submitted straight away,
         // then look for a code again.
         setTimeout(() => {
@@ -134,7 +138,9 @@ export default function KioskQrScanScreen() {
 
   const statusText =
     status === 'verifying'
-      ? t('Signing you in…')
+      ? slowCloud
+        ? t('Still checking with the clinic server…')
+        : t('Signing you in…')
       : cameraShown === 'starting'
         ? t('Starting camera…')
         : cameraShown === 'unavailable'
