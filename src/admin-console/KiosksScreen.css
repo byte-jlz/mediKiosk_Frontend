@@ -249,3 +249,10 @@
 /* a kiosk that connected on its own and still needs an admin to register it */
 .mk-kiosks__unreg-badge { font-size: 12px; font-weight: 700; color: var(--tier-medium-ink); background: var(--tier-medium-bg); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
 .mk-kiosks__unreg-note { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+
+/* offline sign-in key: the button on a card, and the one-time display */
+.mk-kiosks__keybtn { display: block; width: 100%; margin-top: 10px; background: none; border: none; color: var(--brand-blue-dark); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.mk-kiosks__key { background: var(--white); border: 1px solid var(--brand-blue); border-radius: var(--radius-md); padding: 16px; margin-bottom: 18px; font-size: 13px; }
+.mk-kiosks__key p { margin: 0 0 10px; }
+.mk-kiosks__key-value { display: block; background: var(--brand-blue-light); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; word-break: break-all; user-select: all; }
+.mk-kiosks__key .mk-kiosks__actions { max-width: 320px; }

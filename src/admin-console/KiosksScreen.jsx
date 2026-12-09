@@ -8,6 +8,7 @@ import {
   getRemovedKiosks,
   setKioskStatus,
   setKioskClinic,
+  createKioskKey,
   addKiosk,
   removeKiosk,
   restoreKiosk,
@@ -40,6 +41,7 @@ export default function KiosksScreen() {
   const isSuper = getCurrentStaff()?.accessRole === 'super_admin';
 
   const [error, setError] = useState('');
+  const [newKey, setNewKey] = useState(null); // { id, key, copied }: shown once, never fetched again
 
   async function refresh() {
     setLoading(true);
@@ -77,6 +79,23 @@ export default function KiosksScreen() {
     if (!clinic || clinic === kiosk.clinic) return;
     if (!window.confirm(`Move ${kiosk.name} to ${clinic}? From now on its check-ins show for ${clinic}'s staff, not ${kiosk.clinic || 'its old clinic'}'s.`)) return;
     await act(() => setKioskClinic(kiosk.id, clinic));
+  }
+
+  async function handleKey(kiosk) {
+    if (kiosk.hasKey && !window.confirm(`Replace the sync key of ${kiosk.name}? The old key stops working until the new one is put on the kiosk.`)) return;
+    await act(async () => {
+      const res = await createKioskKey(kiosk.id);
+      setNewKey({ id: res.id, key: res.key, copied: false });
+    });
+  }
+
+  async function copyKey() {
+    try {
+      await navigator.clipboard.writeText(newKey.key);
+      setNewKey((k) => ({ ...k, copied: true }));
+    } catch {
+      setError('Could not copy. Select the key and copy it by hand.');
+    }
   }
 
   async function handleAdd(e) {
@@ -126,6 +145,18 @@ export default function KiosksScreen() {
         </div>
 
         {error && <p className="mk-kiosks__empty" role="alert">{error}</p>}
+        {newKey && (
+          <div className="mk-kiosks__key" role="status">
+            <p>
+              <strong>Sync key for {newKey.id}.</strong> It is shown only now. Put it on that kiosk as <code>MEDIKIOSK_KIOSK_KEY</code>.
+            </p>
+            <code className="mk-kiosks__key-value">{newKey.key}</code>
+            <div className="mk-kiosks__actions">
+              <Button variant="secondary" onClick={copyKey}>{newKey.copied ? 'Copied' : 'Copy key'}</Button>
+              <Button variant="ghost" onClick={() => setNewKey(null)}>Done</Button>
+            </div>
+          </div>
+        )}
         <div className="mk-kiosks__tabs" role="tablist">
           <button
             type="button"
@@ -278,6 +309,9 @@ export default function KiosksScreen() {
                         {k.status === 'Deactivated' ? '↻ Reactivate' : '⏻ Deactivate'}
                       </button>
                     </div>
+                    {isSuper && <button type="button" className="mk-kiosks__keybtn" onClick={() => handleKey(k)}>
+                      🔑 {k.hasKey ? 'Replace sync key' : 'Create sync key'}
+                    </button>}
                     {isSuper && <button
                       type="button"
                       className="mk-kiosks__remove"
